@@ -25,7 +25,7 @@ class FoodsController < ApplicationController
 
     respond_to do |format|
       if @food.save
-        format.html { redirect_to @food, notice: "Food was successfully created." }
+        format.html { redirect_to root_path, notice: "食材を登録しました" }
         format.json { render :show, status: :created, location: @food }
       else
         format.html { render :new, status: :unprocessable_content }

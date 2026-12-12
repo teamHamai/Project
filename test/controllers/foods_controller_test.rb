@@ -20,7 +20,7 @@ class FoodsControllerTest < ActionDispatch::IntegrationTest
       post foods_url, params: { food: { expires_on: @food.expires_on, location: @food.location, name: @food.name, quantity: @food.quantity, unit: @food.unit } }
     end
 
-    assert_redirected_to food_url(Food.last)
+    assert_redirected_to root_url
   end
 
   test "should show food" do
