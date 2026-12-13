@@ -22,9 +22,23 @@
 .food-card {
   background-color: white;
   border: 1px solid #ddd;
-  border-left: 6px solid #ccc; 
+  border-left: 6px solid #ccc;
+  border-right: 6px solid #ccc;
   border-radius: 8px;
   padding: 12px;
+}
+
+/* 保存場所ごとの右縁の色 */
+.food-card.location-refrigerated {
+  border-right-color: #4a90d9;
+}
+
+.food-card.location-frozen {
+  border-right-color: #62c5d8;
+}
+
+.food-card.location-vegetable {
+  border-right-color: #4caf50;
 }
 
 /* 期限切れの食材(赤) */

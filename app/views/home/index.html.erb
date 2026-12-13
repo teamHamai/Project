@@ -29,7 +29,7 @@
   </div>
   <div>
     <%= form.label :location, "保存場所" %>
-    <%= form.select :location, %w[冷蔵 冷凍 野菜室], include_blank: "選択してください" %>
+    <%= form.select :location, Food::STORAGE_LOCATIONS, include_blank: "選択してください" %>
   </div>
   <%= form.submit "登録" %>
 <% end %>
@@ -53,7 +53,14 @@
   <%# 食材1つをカード1枚で表示する。期限の状態(expiredなど)で左の線の色が変わる。 %>
   <ul class="food-list">
     <% @foods.each do |food| %>
-      <li class="<%= class_names("food-card", "expired": food.expired?, "expiring-soon": food.expiring_soon?, "no-expiration": food.expires_on.blank?) %>">
+      <li class="<%= class_names("food-card",
+            "expired": food.expired?,
+            "expiring-soon": food.expiring_soon?,
+            "no-expiration": food.expires_on.blank?,
+            "location-refrigerated": food.location == "冷蔵",
+            "location-frozen": food.location == "冷凍",
+            "location-vegetable": food.location == "野菜室") %>"
+          data-location="<%= food.location %>">
         <%# 1段目: 食材名、残り日数、削除 %>
         <div class="food-card-header">
           <h3 class="food-name"><%= food.name %></h3>
