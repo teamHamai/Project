@@ -29,9 +29,19 @@
 
 <h2>登録した食材</h2>
 <nav aria-label="並び替え">
-  <%= link_to_unless @sort == "expiration", "期限が近い順", root_path(sort: "expiration") %> |
-  <%= link_to_unless @sort == "newest", "追加が新しい順", root_path(sort: "newest") %>
+  <%= link_to_unless @sort == "expiration", "期限が近い順", root_path(sort: "expiration", search: params[:search].presence) %> |
+  <%= link_to_unless @sort == "newest", "追加が新しい順", root_path(sort: "newest", search: params[:search].presence) %>
 </nav>
+
+<%= form_with url: root_path, method: :get do |form| %>
+  <%= hidden_field_tag :sort, @sort, id: nil %>
+  <%= form.text_field :search,
+      value: params[:search],
+      placeholder: "食材名を入力してください" %>
+
+  <%= form.submit "検索" %>
+  <%= link_to "検索解除", root_path %>
+<% end %>
 <% if @foods.any? %>
   <table>
     <thead>
@@ -53,7 +63,8 @@
             <% if food.expired? %>(期限切れ)<% elsif food.expiring_soon? %>(まもなく期限)<% end %>
           </td>
           <td><%= food.location %></td>
-          <td><%= button_to "使った",use_food_path(food),method: :patch %>
+          <td><%= button_to "買った",buy_food_path(food),method: :patch %>
+           <%= button_to "使った",use_food_path(food),method: :patch %>
            <%= button_to "削除", food, method: :delete,
            form: { data: { turbo_confirm: "「#{food.name}」を削除しますか?" } } %></td>
         </tr>
