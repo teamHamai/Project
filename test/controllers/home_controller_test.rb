@@ -28,6 +28,37 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_select "td", text: "冷蔵"
   end
 
+  test "にんじんは登録時に本がデフォルト単位になる" do
+    assert_difference("Food.count", 1) do
+      post foods_url, params: { food: { name: "にんじん" } }
+    end
+
+    assert_equal "本", Food.order(created_at: :desc).first.unit
+  end
+
+  test "にんじんでも登録時に指定した単位を優先する" do
+    assert_difference("Food.count", 1) do
+      post foods_url, params: { food: { name: "にんじん", unit: "個" } }
+    end
+
+    assert_equal "個", Food.order(created_at: :desc).first.unit
+  end
+
+  test "食材名ごとのデフォルト単位で登録できる" do
+    {
+      "牛乳" => "mL",
+      "卵" => "個",
+      "豚肉" => "g",
+      "牛肉" => "g",
+      "鶏肉" => "g",
+      "玉ねぎ" => "個"
+    }.each do |name, unit|
+      post foods_url, params: { food: { name: name } }
+
+      assert_equal unit, Food.order(created_at: :desc).first.unit
+    end
+  end
+
   test "食材名が空なら登録されない" do
     assert_no_difference("Food.count") do
       post foods_url, params: { food: { name: "" } }

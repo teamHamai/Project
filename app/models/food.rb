@@ -1,6 +1,18 @@
 # nameは必須
 class Food < ApplicationRecord
+  DEFAULT_UNITS = {
+    "にんじん" => "本",
+    "牛乳" => "mL",
+    "卵" => "個",
+    "豚肉" => "g",
+    "牛肉" => "g",
+    "鶏肉" => "g",
+    "玉ねぎ" => "個"
+  }.freeze
+
   validates :name, presence: true  # nameは必須
+  before_validation :set_default_unit
+
   # 期限が近い順。期限が未入力の食材は最後に並べる
   scope :by_expiration, -> { order(arel_table[:expires_on].asc.nulls_last, created_at: :desc) }
   # 追加が新しい順
@@ -15,4 +27,12 @@ class Food < ApplicationRecord
   def expiring_soon?
     expires_on.present? && expires_on.between?(Date.current, Date.current + 3)
   end
+
+  private
+
+    def set_default_unit
+      return if unit.present?
+
+      self.unit = DEFAULT_UNITS[name.to_s.strip]
+    end
 end
