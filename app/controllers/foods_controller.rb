@@ -58,7 +58,24 @@ class FoodsController < ApplicationController
       format.json { head :no_content }
     end
   end
+  def use
+     @food = Food.find(params[:id])
 
+     Rails.logger.info "使用前の数量：#{@food.quantity}"
+
+     if @food.quantity.to_f > 1
+      @food.update!(quantity: @food.quantity.to_f - 1)
+      Rails.logger.info "使用後の数量：#{@food.quantity}"
+      redirect_to root_path, notice: "1つ使いました！"
+
+     elsif @food.quantity.to_f == 1
+       @food.destroy!
+       redirect_to root_path, notice: "食材を使い切りました！"
+
+     else
+      redirect_to root_path, notice: "数量が足りません。"
+     end
+  end
   private
     # Use callbacks to share common setup or constraints between actions.
     def set_food

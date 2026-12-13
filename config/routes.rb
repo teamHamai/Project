@@ -1,7 +1,11 @@
 # URLと、それを処理するコントローラーのアクションとの対応を定義するファイル。
 # トップページ("/")は HomeController#index、食材の各操作("/foods" 以下)は FoodsController が処理する。
 Rails.application.routes.draw do
-  resources :foods
+  resources :foods do
+    member do
+      patch :use
+    end
+  end
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

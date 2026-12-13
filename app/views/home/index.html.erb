@@ -53,7 +53,9 @@
             <% if food.expired? %>(期限切れ)<% elsif food.expiring_soon? %>(まもなく期限)<% end %>
           </td>
           <td><%= food.location %></td>
-          <td><%= button_to "削除", food, method: :delete, form: { data: { turbo_confirm: "「#{food.name}」を削除しますか?" } } %></td>
+          <td><%= button_to "使った",use_food_path(food),method: :patch %>
+           <%= button_to "削除", food, method: :delete,
+           form: { data: { turbo_confirm: "「#{food.name}」を削除しますか?" } } %></td>
         </tr>
       <% end %>
     </tbody>
