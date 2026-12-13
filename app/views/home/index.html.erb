@@ -1,0 +1,57 @@
+<%# トップページの画面。 %>
+<h1>冷蔵庫管理</h1>
+
+<% if notice %>
+  <p style="color: green"><%= notice %></p>
+<% end %>
+
+<%= form_with model: @food do |form| %>
+  <div>
+    <%= form.label :name, "食材名" %>
+    <%= form.text_field :name, required: true %>
+  </div>
+  <div>
+    <%= form.label :quantity, "数量" %>
+    <%= form.number_field :quantity, min: 0, step: "any" %>
+    <%= form.label :unit, "単位" %>
+    <%= form.text_field :unit, size: 5, placeholder: "個、本、g" %>
+  </div>
+  <div>
+    <%= form.label :expires_on, "期限" %>
+    <%= form.date_field :expires_on %>
+  </div>
+  <div>
+    <%= form.label :location, "保存場所" %>
+    <%= form.select :location, %w[冷蔵 冷凍 野菜室], include_blank: "選択してください" %>
+  </div>
+  <%= form.submit "登録" %>
+<% end %>
+
+<h2>登録した食材</h2>
+
+<% if @foods.any? %>
+  <table>
+    <thead>
+      <tr>
+        <th>食材名</th>
+        <th>数量</th>
+        <th>期限</th>
+        <th>保存場所</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @foods.each do |food| %>
+        <tr>
+          <td><%= food.name %></td>
+          <td><%= number_with_precision(food.quantity, precision: 2, strip_insignificant_zeros: true) %><%= food.unit %></td>
+          <td><%= food.expires_on&.strftime("%Y/%m/%d") %></td>
+          <td><%= food.location %></td>
+          <td><%= button_to "削除", food, method: :delete, form: { data: { turbo_confirm: "「#{food.name}」を削除しますか?" } } %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p>まだ食材が登録されていません。</p>
+<% end %>
