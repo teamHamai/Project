@@ -1,3 +1,4 @@
+<%# トップページの画面。 %>
 <h1>冷蔵庫管理</h1>
 
 <% if notice %>
@@ -36,6 +37,7 @@
         <th>数量</th>
         <th>期限</th>
         <th>保存場所</th>
+        <th>操作</th>
       </tr>
     </thead>
     <tbody>
@@ -45,6 +47,7 @@
           <td><%= number_with_precision(food.quantity, precision: 2, strip_insignificant_zeros: true) %><%= food.unit %></td>
           <td><%= food.expires_on&.strftime("%Y/%m/%d") %></td>
           <td><%= food.location %></td>
+          <td><%= button_to "削除", food, method: :delete, form: { data: { turbo_confirm: "「#{food.name}」を削除しますか?" } } %></td>
         </tr>
       <% end %>
     </tbody>

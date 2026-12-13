@@ -1,3 +1,6 @@
+# トップページのテスト。
+
+
 require "test_helper"
 
 class HomeControllerTest < ActionDispatch::IntegrationTest
@@ -30,5 +33,23 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
       post foods_url, params: { food: { name: "" } }
     end
     assert_response :unprocessable_content
+  end
+
+  test "一覧の削除ボタンから食材を削除できる" do
+    food = Food.create!(name: "牛乳")
+
+    get root_url
+    assert_select "form[action=?][data-turbo-confirm]", food_path(food) do
+      assert_select "input[name=_method][value=delete]"
+      assert_select "button", text: "削除"
+    end
+
+    assert_difference("Food.count", -1) do
+      delete food_url(food)
+    end
+    assert_redirected_to root_url
+    follow_redirect!
+    assert_select "p", text: "食材を削除しました"
+    assert_select "td", text: "牛乳", count: 0
   end
 end

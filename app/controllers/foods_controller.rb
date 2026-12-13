@@ -1,3 +1,5 @@
+# 食材(Food)の一覧・詳細・登録・編集・削除を行う
+
 class FoodsController < ApplicationController
   before_action :set_food, only: %i[ show edit update destroy ]
 
@@ -52,7 +54,7 @@ class FoodsController < ApplicationController
     @food.destroy!
 
     respond_to do |format|
-      format.html { redirect_to foods_path, notice: "Food was successfully destroyed.", status: :see_other }
+      format.html { redirect_to root_path, notice: "食材を削除しました", status: :see_other }
       format.json { head :no_content }
     end
   end

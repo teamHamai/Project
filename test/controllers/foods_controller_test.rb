@@ -1,3 +1,5 @@
+# FoodsControllerのテスト。
+
 require "test_helper"
 
 class FoodsControllerTest < ActionDispatch::IntegrationTest
@@ -43,6 +45,6 @@ class FoodsControllerTest < ActionDispatch::IntegrationTest
       delete food_url(@food)
     end
 
-    assert_redirected_to foods_url
+    assert_redirected_to root_url
   end
 end
