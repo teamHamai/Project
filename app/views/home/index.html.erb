@@ -28,9 +28,13 @@
 <% end %>
 
 <h2>登録した食材</h2>
-
+<nav aria-label="並び替え">
+  <%= link_to_unless @sort == "expiration", "期限が近い順", root_path(sort: "expiration", search: params[:search].presence) %> |
+  <%= link_to_unless @sort == "newest", "追加が新しい順", root_path(sort: "newest", search: params[:search].presence) %>
+</nav>
 
 <%= form_with url: root_path, method: :get do |form| %>
+  <%= hidden_field_tag :sort, @sort, id: nil %>
   <%= form.text_field :search,
       value: params[:search],
       placeholder: "食材名を入力してください" %>
@@ -51,10 +55,13 @@
     </thead>
     <tbody>
       <% @foods.each do |food| %>
-        <tr>
+          <tr class="<%= class_names("expired": food.expired?, "expiring-soon": food.expiring_soon?, "no-expiration": food.expires_on.blank?) %>">
           <td><%= food.name %></td>
           <td><%= number_with_precision(food.quantity, precision: 2, strip_insignificant_zeros: true) %><%= food.unit %></td>
-          <td><%= food.expires_on&.strftime("%Y/%m/%d") %></td>
+          <td>
+            <%= food.expires_on&.strftime("%Y/%m/%d") %>
+            <% if food.expired? %>(期限切れ)<% elsif food.expiring_soon? %>(まもなく期限)<% end %>
+          </td>
           <td><%= food.location %></td>
           <td><%= button_to "買った",buy_food_path(food),method: :patch %>
            <%= button_to "使った",use_food_path(food),method: :patch %>

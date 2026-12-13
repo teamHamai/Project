@@ -52,4 +52,50 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_select "p", text: "食材を削除しました"
     assert_select "td", text: "牛乳", count: 0
   end
+
+  test "並び替えの指定に応じて一覧の順番が変わる" do
+    Food.delete_all
+    Food.create!(name: "期限が近い", expires_on: Date.current + 1, created_at: 3.days.ago)
+    Food.create!(name: "期限なし", expires_on: nil, created_at: 2.days.ago)
+    Food.create!(name: "期限が遠い", expires_on: Date.current + 10, created_at: 1.day.ago)
+
+    by_expiration = %w[期限が近い 期限が遠い 期限なし]
+    newest = %w[期限が遠い 期限なし 期限が近い]
+
+    get root_url
+    assert_equal by_expiration, listed_food_names
+    assert_select "nav a[href=?]", root_path(sort: "newest"), text: "追加が新しい順"
+
+    get root_url(sort: "newest")
+    assert_equal newest, listed_food_names
+    assert_select "nav a[href=?]", root_path(sort: "expiration"), text: "期限が近い順"
+
+    # 想定外の値は期限が近い順として扱う
+    get root_url(sort: "abc")
+    assert_equal by_expiration, listed_food_names
+  end
+
+  test "期限に応じて行の色分けと文字表示が変わる" do
+    Food.delete_all
+    Food.create!(name: "期限切れ", expires_on: Date.current - 1)
+    Food.create!(name: "期限間近", expires_on: Date.current)
+    Food.create!(name: "余裕あり", expires_on: Date.current + 4)
+    Food.create!(name: "未入力", expires_on: nil)
+
+    get root_url
+    rows = css_select("tbody tr").to_h { |row| [ row.at_css("td").text, row ] }
+
+    assert_equal "expired", rows["期限切れ"]["class"]
+    assert_includes rows["期限切れ"].text, "(期限切れ)"
+    assert_equal "expiring-soon", rows["期限間近"]["class"]
+    assert_includes rows["期限間近"].text, "(まもなく期限)"
+    assert_equal "", rows["余裕あり"]["class"]
+    assert_equal "no-expiration", rows["未入力"]["class"]
+  end
+
+  private
+    # 一覧表に並んでいる食材名を上から順に返す
+    def listed_food_names
+      css_select("tbody tr td:first-child").map(&:text)
+    end
 end

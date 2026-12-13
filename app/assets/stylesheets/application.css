@@ -8,3 +8,17 @@
  *
  * Consider organizing styles into separate files for maintainability.
  */
+/* 期限切れの食材(赤) */
+.expired {
+  background-color: #f8d7da;
+}
+
+/* 期限が3日以内の食材(黄) */
+.expiring-soon {
+  background-color: #fff3cd;
+}
+
+/* 期限が未入力の食材(薄い灰色) */
+.no-expiration {
+  background-color: #f0f0f0;
+}
