@@ -29,6 +29,15 @@
 
 <h2>登録した食材</h2>
 
+
+<%= form_with url: root_path, method: :get do |form| %>
+  <%= form.text_field :search,
+      value: params[:search],
+      placeholder: "食材名を入力してください" %>
+
+  <%= form.submit "検索" %>
+  <%= link_to "検索解除", root_path %>
+<% end %>
 <% if @foods.any? %>
   <table>
     <thead>
@@ -47,7 +56,8 @@
           <td><%= number_with_precision(food.quantity, precision: 2, strip_insignificant_zeros: true) %><%= food.unit %></td>
           <td><%= food.expires_on&.strftime("%Y/%m/%d") %></td>
           <td><%= food.location %></td>
-          <td><%= button_to "使った",use_food_path(food),method: :patch %>
+          <td><%= button_to "買った",buy_food_path(food),method: :patch %>
+           <%= button_to "使った",use_food_path(food),method: :patch %>
            <%= button_to "削除", food, method: :delete,
            form: { data: { turbo_confirm: "「#{food.name}」を削除しますか?" } } %></td>
         </tr>

@@ -6,6 +6,9 @@ class FoodsController < ApplicationController
   # GET /foods or /foods.json
   def index
     @foods = Food.all
+    if params[:search].present?
+    @foods = @foods.where("name LIKE ?", "%#{params[:search]}%")
+    end
   end
 
   # GET /foods/1 or /foods/1.json
@@ -75,6 +78,13 @@ class FoodsController < ApplicationController
      else
       redirect_to root_path, notice: "数量が足りません。"
      end
+  end
+  def buy
+   @food = Food.find(params[:id])
+
+   @food.update!(quantity: @food.quantity.to_f + 1)
+
+   redirect_to root_path, notice: "食材を1つ追加しました！"
   end
   private
     # Use callbacks to share common setup or constraints between actions.
