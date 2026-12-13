@@ -33,4 +33,34 @@ class FoodTest < ActiveSupport::TestCase
     assert_not food.expired?
     assert_not food.expiring_soon?
   end
+
+  test "にんじんには本をデフォルト単位として設定する" do
+    food = Food.new(name: "にんじん")
+
+    assert food.valid?
+    assert_equal "本", food.unit
+  end
+
+  test "にんじんでも明示した単位は変更しない" do
+    food = Food.new(name: "にんじん", unit: "個")
+
+    assert food.valid?
+    assert_equal "個", food.unit
+  end
+
+  test "食材名ごとのデフォルト単位を設定する" do
+    {
+      "牛乳" => "mL",
+      "卵" => "個",
+      "豚肉" => "g",
+      "牛肉" => "g",
+      "鶏肉" => "g",
+      "玉ねぎ" => "個"
+    }.each do |name, unit|
+      food = Food.new(name: name)
+
+      assert food.valid?
+      assert_equal unit, food.unit, name
+    end
+  end
 end

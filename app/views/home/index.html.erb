@@ -5,16 +5,18 @@
   <p style="color: green"><%= notice %></p>
 <% end %>
 
-<%= form_with model: @food do |form| %>
+<%= form_with model: @food, data: { controller: "food-unit" } do |form| %>
   <div>
     <%= form.label :name, "食材名" %>
-    <%= form.text_field :name, required: true %>
+    <%= form.text_field :name, required: true,
+        data: { food_unit_target: "name", action: "input->food-unit#nameChanged" } %>
   </div>
   <div>
     <%= form.label :quantity, "数量" %>
     <%= form.number_field :quantity, min: 0, step: "any" %>
     <%= form.label :unit, "単位" %>
-    <%= form.text_field :unit, size: 5, placeholder: "個、本、g" %>
+    <%= form.text_field :unit, size: 5, placeholder: "個、本、g",
+        data: { food_unit_target: "unit", action: "input->food-unit#unitChanged" } %>
   </div>
   <div>
     <%= form.label :expires_on, "期限" %>
