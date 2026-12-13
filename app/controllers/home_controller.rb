@@ -3,6 +3,13 @@
 class HomeController < ApplicationController
   def index
     @food = Food.new
-    @foods = Food.order(created_at: :desc)
+
+    if params[:search].present?
+      @foods = Food.where(
+        "name LIKE ?", "%#{params[:search]}%"
+      ).order(created_at: :desc)
+    else
+      @foods = Food.order(created_at: :desc)
+    end
   end
 end
