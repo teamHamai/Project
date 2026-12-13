@@ -47,7 +47,9 @@
           <td><%= number_with_precision(food.quantity, precision: 2, strip_insignificant_zeros: true) %><%= food.unit %></td>
           <td><%= food.expires_on&.strftime("%Y/%m/%d") %></td>
           <td><%= food.location %></td>
-          <td><%= button_to "削除", food, method: :delete, form: { data: { turbo_confirm: "「#{food.name}」を削除しますか?" } } %></td>
+          <td><%= button_to "使った",use_food_path(food),method: :patch %>
+           <%= button_to "削除", food, method: :delete,
+           form: { data: { turbo_confirm: "「#{food.name}」を削除しますか?" } } %></td>
         </tr>
       <% end %>
     </tbody>
