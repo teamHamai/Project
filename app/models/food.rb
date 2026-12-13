@@ -1,5 +1,7 @@
 # nameは必須
 class Food < ApplicationRecord
+  STORAGE_LOCATIONS = %w[冷蔵 冷凍 野菜室].freeze
+
   DEFAULT_UNITS = {
     "にんじん" => "本",
     "牛乳" => "mL",

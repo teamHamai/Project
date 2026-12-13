@@ -137,6 +137,25 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_equal "期限なし", cards["未入力"].at_css(".food-days").text
   end
 
+  test "保存場所に応じてカードのクラスと位置が設定される" do
+    Food.delete_all
+    Food.create!(name: "牛乳", location: "冷蔵")
+    Food.create!(name: "冷凍庫の肉", location: "冷凍")
+    Food.create!(name: "野菜室の玉ねぎ", location: "野菜室")
+    Food.create!(name: "保存場所未入力")
+
+    get root_url
+
+    cards = css_select(".food-card").to_h { |card| [ card.at_css(".food-name").text, card ] }
+    assert_includes cards["牛乳"]["class"], "location-refrigerated"
+    assert_equal "冷蔵", cards["牛乳"]["data-location"]
+    assert_includes cards["冷凍庫の肉"]["class"], "location-frozen"
+    assert_equal "冷凍", cards["冷凍庫の肉"]["data-location"]
+    assert_includes cards["野菜室の玉ねぎ"]["class"], "location-vegetable"
+    assert_equal "野菜室", cards["野菜室の玉ねぎ"]["data-location"]
+    assert_equal "", cards["保存場所未入力"]["data-location"]
+  end
+
   private
     # 一覧に並んでいる食材名を上から順に返す
     def listed_food_names
