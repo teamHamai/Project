@@ -1,7 +1,7 @@
-#nameは必須
+# nameは必須
 class Food < ApplicationRecord
-  validates :name, presence: true  #nameは必須
-    # 期限が近い順。期限が未入力の食材は最後に並べる
+  validates :name, presence: true  # nameは必須
+  # 期限が近い順。期限が未入力の食材は最後に並べる
   scope :by_expiration, -> { order(arel_table[:expires_on].asc.nulls_last, created_at: :desc) }
   # 追加が新しい順
   scope :newest, -> { order(created_at: :desc) }
