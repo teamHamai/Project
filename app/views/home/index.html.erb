@@ -5,6 +5,11 @@
   <p style="color: green"><%= notice %></p>
 <% end %>
 
+
+<% if alert %>
+  <p style="color: red"><%= alert %></p>
+<% end %>
+
 <%= form_with model: @food, data: { controller: "food-unit" } do |form| %>
   <div>
     <%= form.label :name, "食材名" %>
@@ -45,34 +50,44 @@
   <%= link_to "検索解除", root_path %>
 <% end %>
 <% if @foods.any? %>
-  <table>
-    <thead>
-      <tr>
-        <th>食材名</th>
-        <th>数量</th>
-        <th>期限</th>
-        <th>保存場所</th>
-        <th>操作</th>
-      </tr>
-    </thead>
-    <tbody>
-      <% @foods.each do |food| %>
-          <tr class="<%= class_names("expired": food.expired?, "expiring-soon": food.expiring_soon?, "no-expiration": food.expires_on.blank?) %>">
-          <td><%= food.name %></td>
-          <td><%= number_with_precision(food.quantity, precision: 2, strip_insignificant_zeros: true) %><%= food.unit %></td>
-          <td>
-            <%= food.expires_on&.strftime("%Y/%m/%d") %>
-            <% if food.expired? %>(期限切れ)<% elsif food.expiring_soon? %>(まもなく期限)<% end %>
-          </td>
-          <td><%= food.location %></td>
-          <td><%= button_to "買った",buy_food_path(food),method: :patch %>
-           <%= button_to "使った",use_food_path(food),method: :patch %>
-           <%= button_to "削除", food, method: :delete,
-           form: { data: { turbo_confirm: "「#{food.name}」を削除しますか?" } } %></td>
-        </tr>
-      <% end %>
-    </tbody>
-  </table>
+  <%# 食材1つをカード1枚で表示する。期限の状態(expiredなど)で左の線の色が変わる。 %>
+  <ul class="food-list">
+    <% @foods.each do |food| %>
+      <li class="<%= class_names("food-card", "expired": food.expired?, "expiring-soon": food.expiring_soon?, "no-expiration": food.expires_on.blank?) %>">
+        <%# 1段目: 食材名、残り日数、削除 %>
+        <div class="food-card-header">
+          <h3 class="food-name"><%= food.name %></h3>
+          <span class="food-days"><%= expiration_label(food) %></span>
+          <%# ×だけでは意味が伝わりにくいので、titleでマウスを乗せたとき、aria-labelで読み上げ時に「削除」と伝える。 %>
+          <%= button_to "×", food, method: :delete, class: "delete-button",
+                title: "削除", aria: { label: "#{food.name}を削除" },
+                form: { data: { turbo_confirm: "「#{food.name}」を削除しますか?" } } %>
+        </div>
+
+        <%# 2段目: 数量、保存場所、期限の日付 %>
+        <div class="food-info">
+          <span class="food-quantity"><%= number_with_precision(food.quantity, precision: 2, strip_insignificant_zeros: true) %><%= food.unit %></span>
+          <% if food.location.present? %>
+            <span class="food-location"><%= food.location %></span>
+          <% end %>
+          <% if food.expires_on %>
+            <span class="food-date"><%= food.expires_on.strftime("%Y/%m/%d") %></span>
+          <% end %>
+        </div>
+
+        <%# 3段目: 数を入れて「使った」「買った」 %>
+        <%= form_with url: buy_food_path(food), method: :patch, class: "amount-form",
+              authenticity_token: form_authenticity_token do |form| %>
+          <%= form.number_field :amount, value: 1, min: 0.01, step: "any",
+                id: nil, class: "amount-field", aria: { label: "#{food.name}の増減量" } %>
+          <span class="amount-unit"><%= food.unit %></span>
+          <%# 「使った」はformactionで送信先をuseに切り替える。 %>
+          <%= form.button "使った", name: nil, formaction: use_food_path(food), class: "use-button" %>
+          <%= form.button "買った", name: nil, class: "buy-button" %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
 <% else %>
   <p>まだ食材が登録されていません。</p>
 <% end %>
