@@ -1,0 +1,22 @@
+ja:
+  activerecord:
+    models:
+      food: 食材
+    attributes:
+      food:
+        name: 食材名
+        quantity: 数量
+        unit: 単位
+        expires_on: 期限
+        location: 保存場所
+  errors:
+    format: "%{attribute}%{message}"
+    messages:
+      blank: を入力してください
+      invalid: は不正な値です
+      not_a_number: は数値で入力してください
+  helpers:
+    submit:
+      create: "%{model}を登録"
+      update: "%{model}を更新"
+      submit: 保存

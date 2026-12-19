@@ -10,7 +10,7 @@ class FoodsController < ApplicationController
   def index
     @foods = Food.all
     if params[:search].present?
-    @foods = @foods.where("name LIKE ?", "%#{params[:search]}%")
+      @foods = @foods.where("name LIKE ?", "%#{params[:search]}%")
     end
   end
 
@@ -46,7 +46,7 @@ class FoodsController < ApplicationController
   def update
     respond_to do |format|
       if @food.update(food_params)
-        format.html { redirect_to @food, notice: "Food was successfully updated.", status: :see_other }
+        format.html { redirect_to @food, notice: "食材を更新しました", status: :see_other }
         format.json { render :show, status: :ok, location: @food }
       else
         format.html { render :edit, status: :unprocessable_content }

@@ -1,16 +1,18 @@
-<p style="color: green"><%= notice %></p>
+<% if notice %>
+  <p style="color: green"><%= notice %></p>
+<% end %>
 
-<% content_for :title, "Foods" %>
+<% content_for :title, "食材一覧" %>
 
-<h1>Foods</h1>
+<h1>食材一覧</h1>
 
 <div id="foods">
   <% @foods.each do |food| %>
     <%= render food %>
     <p>
-      <%= link_to "Show this food", food %>
+      <%= link_to "詳細を見る", food %>
     </p>
   <% end %>
 </div>
 
-<%= link_to "New food", new_food_path %>
+<%= link_to "食材を登録", new_food_path %>
