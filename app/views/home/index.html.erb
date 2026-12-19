@@ -23,7 +23,7 @@
 <nav class="location-tabs" aria-label="保存場所">
   <%= link_to "すべて", root_path(sort: @sort, search: params[:search].presence),
         class: class_names("location-tab", "active": @location.nil?), aria: { current: (@location.nil? ? "page" : nil) } %>
-  <% Food::LOCATIONS.each do |location| %>
+  <% (Food::LOCATIONS + [ Food::UNSET_LOCATION ]).each do |location| %>
     <%= link_to location, root_path(sort: @sort, search: params[:search].presence, location: location),
           class: class_names("location-tab", "active": @location == location), aria: { current: (@location == location ? "page" : nil) } %>
   <% end %>

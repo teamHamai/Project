@@ -144,7 +144,7 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
 
     get root_url
     assert_select ".food-name", count: 2
-    assert_select ".location-tab", count: 4
+    assert_select ".location-tab", count: 5
 
     get root_url(location: "冷凍")
     assert_select ".food-name", count: 1, text: "アイス"
@@ -153,6 +153,17 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     get root_url(location: "でたらめ")
     assert_select ".food-name", count: 2
     assert_select ".location-tab.active", text: "すべて"
+  end
+
+  test "未設定のタブで保存場所が空の食材だけを表示する" do
+    Food.delete_all
+    Food.create!(name: "牛乳", location: "冷蔵")
+    Food.create!(name: "場所なし")
+    Food.create!(name: "空文字", location: "")
+
+    get root_url(location: "未設定")
+    assert_select ".location-tab.active", text: "未設定"
+    assert_equal %w[場所なし 空文字].sort, listed_food_names.sort
   end
 
   test "カードの編集リンクから編集ページを開ける" do
@@ -171,6 +182,23 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     patch food_url(food), params: { food: { name: "たまご" } }
     assert_redirected_to root_url
     assert_equal "たまご", food.reload.name
+  end
+
+  test "使った・買ったの後は、開いていた絞り込み・並び順の画面に戻る" do
+    food = Food.create!(name: "卵", quantity: 5, unit: "個", location: "冷蔵")
+    back = root_url(sort: "newest", location: "冷蔵")
+
+    patch use_food_url(food), params: { amount: 1 }, headers: { "Referer" => back }
+    assert_redirected_to back
+
+    patch buy_food_url(food), params: { amount: 1 }, headers: { "Referer" => back }
+    assert_redirected_to back
+  end
+
+  test "ページ更新はスクロール位置を保つ設定になっている" do
+    get root_url
+    assert_select "meta[name=?][content=?]", "turbo-refresh-method", "morph"
+    assert_select "meta[name=?][content=?]", "turbo-refresh-scroll", "preserve"
   end
 
   private

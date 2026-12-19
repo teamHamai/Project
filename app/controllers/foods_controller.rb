@@ -68,7 +68,7 @@ class FoodsController < ApplicationController
     @food.destroy!
 
     respond_to do |format|
-      format.html { redirect_to root_path, notice: "食材を削除しました", status: :see_other }
+      format.html { redirect_back_or_to root_path, notice: "食材を削除しました", status: :see_other }
       format.json { head :no_content }
     end
   end
@@ -80,14 +80,14 @@ class FoodsController < ApplicationController
 
     if quantity < @amount
       # 在庫より多く使おうとしたときは、数量を変えずに知らせる
-      redirect_to root_path, alert: "数量が足りません。"
+      redirect_back_or_to root_path, alert: "数量が足りません。"
     elsif quantity == @amount
       # ちょうど使い切ったときは、一覧から食材を消す
       @food.destroy!
-      redirect_to root_path, notice: "食材を使い切りました！"
+      redirect_back_or_to root_path, notice: "食材を使い切りました！"
     else
       @food.update!(quantity: quantity - @amount)
-      redirect_to root_path, notice: "食材を使いました！"
+      redirect_back_or_to root_path, notice: "食材を使いました！"
     end
   end
 
@@ -95,7 +95,7 @@ class FoodsController < ApplicationController
   # PATCH /foods/1/buy
   def buy
     @food.update!(quantity: (@food.quantity || 0) + @amount)
-    redirect_to root_path, notice: "食材を追加しました！"
+    redirect_back_or_to root_path, notice: "食材を追加しました！"
   end
 
   private
@@ -110,7 +110,7 @@ class FoodsController < ApplicationController
       @amount = (params[:amount].presence || 1).to_d
 
       # 0以下、数字以外(to_dで0になる)、無限大は受け付けない。ここでredirectするとuse・buyは実行されない
-      redirect_to root_path, alert: "0より大きい数を入力してください。" unless @amount.positive? && @amount.finite?
+      redirect_back_or_to root_path, alert: "0より大きい数を入力してください。" unless @amount.positive? && @amount.finite?
     end
 
     # Only allow a list of trusted parameters through.
