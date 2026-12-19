@@ -29,7 +29,7 @@
 
   <div class="field">
     <%= form.label :location, "保存場所" %>
-    <%= form.select :location, Food::LOCATIONS, include_blank: "選択してください" %>
+    <%= form.select :location, Food::STORAGE_LOCATIONS, include_blank: "選択してください" %>
   </div>
 
   <%= form.submit class: "primary-button" %>

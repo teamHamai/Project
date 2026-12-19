@@ -1,5 +1,8 @@
 # nameは必須
 class Food < ApplicationRecord
+  # 保存場所の選択肢(登録フォームと一覧のタブで使う)
+  STORAGE_LOCATIONS = %w[冷蔵 冷凍 野菜室].freeze
+
   DEFAULT_UNITS = {
     "にんじん" => "本",
     "牛乳" => "mL",
@@ -10,8 +13,6 @@ class Food < ApplicationRecord
     "玉ねぎ" => "個"
   }.freeze
 
-  # 保存場所の選択肢(登録フォームと一覧のタブで使う)
-  LOCATIONS = %w[冷蔵 冷凍 野菜室].freeze
   # 保存場所が空の食材を絞り込むタブの名前(保存される値ではない)
   UNSET_LOCATION = "未設定".freeze
 

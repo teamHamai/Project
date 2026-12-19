@@ -22,14 +22,32 @@
 .food-card {
   background-color: white;
   border: 1px solid #ddd;
-  border-left: 6px solid #ccc; 
+  border-left: 6px solid #ccc;
+  border-right: 6px solid #ccc;
   border-radius: 8px;
   padding: 12px;
 }
 
-/* 期限切れの食材(赤) */
+/* 保存場所ごとの両縁の色 */
+.food-card.location-refrigerated {
+  border-left-color: #4a90d9;
+  border-right-color: #4a90d9;
+}
+
+.food-card.location-frozen {
+  border-left-color: #62c5d8;
+  border-right-color: #62c5d8;
+}
+
+.food-card.location-vegetable {
+  border-left-color: #4caf50;
+  border-right-color: #4caf50;
+}
+
+/* 期限切れの食材(赤)。期限の状態は保存場所より優先する */
 .food-card.expired {
   border-left-color: #dc3545;
+  border-right-color: #dc3545;
 }
 
 .expired .food-days,
@@ -41,6 +59,7 @@
 /* 期限が3日以内の食材(黄) */
 .food-card.expiring-soon {
   border-left-color: #ffc107;
+  border-right-color: #ffc107;
 }
 
 .expiring-soon .food-days,

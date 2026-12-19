@@ -9,7 +9,7 @@ class HomeController < ApplicationController
     @foods = @sort == "newest" ? Food.newest : Food.by_expiration
 
     # 保存場所のタブ。選択肢にない値は「すべて」として扱う
-    @location = params[:location] if (Food::LOCATIONS + [ Food::UNSET_LOCATION ]).include?(params[:location])
+    @location = params[:location] if (Food::STORAGE_LOCATIONS + [ Food::UNSET_LOCATION ]).include?(params[:location])
     @foods = @foods.in_location(@location) if @location
 
     if params[:search].present?
