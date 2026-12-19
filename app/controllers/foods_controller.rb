@@ -7,15 +7,21 @@ class FoodsController < ApplicationController
   before_action :set_amount, only: %i[ use buy ]
 
   # GET /foods or /foods.json
+  # 画面はトップページに集約したので、HTMLではトップページへ移す
   def index
     @foods = Food.all
-    if params[:search].present?
-      @foods = @foods.where("name LIKE ?", "%#{params[:search]}%")
+    respond_to do |format|
+      format.html { redirect_to root_path }
+      format.json
     end
   end
 
   # GET /foods/1 or /foods/1.json
   def show
+    respond_to do |format|
+      format.html { redirect_to root_path }
+      format.json
+    end
   end
 
   # GET /foods/new
@@ -24,7 +30,9 @@ class FoodsController < ApplicationController
   end
 
   # GET /foods/1/edit
+  # 編集フォームはトップページの一覧の上に出す
   def edit
+    redirect_to root_path(edit: @food)
   end
 
   # POST /foods or /foods.json
@@ -46,7 +54,7 @@ class FoodsController < ApplicationController
   def update
     respond_to do |format|
       if @food.update(food_params)
-        format.html { redirect_to @food, notice: "食材を更新しました", status: :see_other }
+        format.html { redirect_to root_path, notice: "食材を更新しました", status: :see_other }
         format.json { render :show, status: :ok, location: @food }
       else
         format.html { render :edit, status: :unprocessable_content }

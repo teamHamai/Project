@@ -7,9 +7,9 @@ class FoodsControllerTest < ActionDispatch::IntegrationTest
     @food = foods(:one)
   end
 
-  test "should get index" do
+  test "一覧ページはトップページへ移る" do
     get foods_url
-    assert_response :success
+    assert_redirected_to root_url
   end
 
   test "should get new" do
@@ -25,19 +25,19 @@ class FoodsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_url
   end
 
-  test "should show food" do
+  test "詳細ページはトップページへ移る" do
     get food_url(@food)
-    assert_response :success
+    assert_redirected_to root_url
   end
 
-  test "should get edit" do
+  test "編集ページはトップページの編集フォームへ移る" do
     get edit_food_url(@food)
-    assert_response :success
+    assert_redirected_to root_url(edit: @food)
   end
 
   test "should update food" do
     patch food_url(@food), params: { food: { expires_on: @food.expires_on, location: @food.location, name: @food.name, quantity: @food.quantity, unit: @food.unit } }
-    assert_redirected_to food_url(@food)
+    assert_redirected_to root_url
   end
 
   test "should destroy food" do

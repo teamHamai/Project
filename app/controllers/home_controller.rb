@@ -2,7 +2,9 @@
 
 class HomeController < ApplicationController
   def index
-    @food = Food.new
+    # ?edit=IDが付いていれば、その食材を編集するフォームを出す。見つからなければ登録フォーム
+    @editing = Food.find_by(id: params[:edit])
+    @food = @editing || Food.new
     @sort = params[:sort] == "newest" ? "newest" : "expiration" # sortが新しい順か期限順か
     @foods = @sort == "newest" ? Food.newest : Food.by_expiration
 

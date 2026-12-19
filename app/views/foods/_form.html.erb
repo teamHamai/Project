@@ -1,44 +1,36 @@
-<%= form_with(model: food, data: { controller: "food-unit" }) do |form| %>
+<%# 新規登録・編集で共通のフォーム。トップページの登録フォームと同じ見た目にする。 %>
+<%= form_with(model: food, class: "panel add-form", data: { controller: "food-unit" }) do |form| %>
   <% if food.errors.any? %>
-    <div style="color: red">
-      <h2>入力内容に<%= food.errors.count %>件の問題があり、保存できませんでした:</h2>
-
-      <ul>
-        <% food.errors.each do |error| %>
-          <li><%= error.full_message %></li>
-        <% end %>
-      </ul>
-    </div>
+    <ul class="flash flash-alert">
+      <% food.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
   <% end %>
 
-  <div>
-    <%= form.label :name, style: "display: block" %>
-    <%= form.text_field :name,
+  <div class="field">
+    <%= form.label :name, "食材名" %>
+    <%= form.text_field :name, required: true,
         data: { food_unit_target: "name", action: "input->food-unit#nameChanged" } %>
   </div>
 
-  <div>
-    <%= form.label :quantity, style: "display: block" %>
-    <%= form.text_field :quantity %>
-  </div>
-
-  <div>
-    <%= form.label :unit, style: "display: block" %>
-    <%= form.text_field :unit,
+  <div class="field field-row">
+    <%= form.label :quantity, "数量" %>
+    <%= form.number_field :quantity, min: 0, step: "any", class: "narrow" %>
+    <%= form.label :unit, "単位" %>
+    <%= form.text_field :unit, size: 5, class: "narrow", placeholder: "個、本、g",
         data: { food_unit_target: "unit", action: "input->food-unit#unitChanged" } %>
   </div>
 
-  <div>
-    <%= form.label :expires_on, style: "display: block" %>
+  <div class="field">
+    <%= form.label :expires_on, "期限" %>
     <%= form.date_field :expires_on %>
   </div>
 
-  <div>
-    <%= form.label :location, style: "display: block" %>
-    <%= form.text_field :location %>
+  <div class="field">
+    <%= form.label :location, "保存場所" %>
+    <%= form.select :location, Food::LOCATIONS, include_blank: "選択してください" %>
   </div>
 
-  <div>
-    <%= form.submit %>
-  </div>
+  <%= form.submit class: "primary-button" %>
 <% end %>

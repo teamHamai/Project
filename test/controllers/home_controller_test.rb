@@ -155,6 +155,24 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_select ".location-tab.active", text: "すべて"
   end
 
+  test "カードの編集リンクから編集ページを開ける" do
+    food = Food.create!(name: "卵", quantity: 5, unit: "個", expires_on: Date.current + 5, location: "冷蔵")
+
+    get root_url
+    assert_select ".food-card a.edit-link[href=?]", edit_food_path(food)
+
+    # 編集リンクを開くと、一覧の上に編集フォームが出て、一覧も見える
+    get root_url(edit: food)
+    assert_select "form[action=?] input[name=?][value=?]", food_path(food), "food[name]", "卵"
+    assert_select "form[action=?] select[name=?] option[selected]", food_path(food), "food[location]", text: "冷蔵"
+    assert_select ".food-card.editing .food-name", text: "卵"
+
+    # 更新するとトップページに戻る
+    patch food_url(food), params: { food: { name: "たまご" } }
+    assert_redirected_to root_url
+    assert_equal "たまご", food.reload.name
+  end
+
   private
     # 一覧に並んでいる食材名を上から順に返す
     def listed_food_names
