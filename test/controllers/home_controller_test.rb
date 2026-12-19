@@ -137,6 +137,24 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_equal "期限なし", cards["未入力"].at_css(".food-days").text
   end
 
+  test "保存場所のタブで一覧を絞り込める" do
+    Food.delete_all
+    Food.create!(name: "牛乳", location: "冷蔵")
+    Food.create!(name: "アイス", location: "冷凍")
+
+    get root_url
+    assert_select ".food-name", count: 2
+    assert_select ".location-tab", count: 4
+
+    get root_url(location: "冷凍")
+    assert_select ".food-name", count: 1, text: "アイス"
+    assert_select ".location-tab.active", text: "冷凍"
+
+    get root_url(location: "でたらめ")
+    assert_select ".food-name", count: 2
+    assert_select ".location-tab.active", text: "すべて"
+  end
+
   private
     # 一覧に並んでいる食材名を上から順に返す
     def listed_food_names

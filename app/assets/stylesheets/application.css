@@ -137,3 +137,205 @@
   padding: 0 4px;
   cursor: pointer;
 }
+
+/* ===== ページ全体 ===== */
+body {
+  margin: 0;
+  background-color: #f6f7f5;
+  color: #222;
+  font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  line-height: 1.5;
+}
+
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+h1 {
+  font-size: 24px;
+  margin: 8px 0 16px;
+}
+
+h2 {
+  font-size: 18px;
+  margin: 24px 0 8px;
+}
+
+a {
+  color: #2e7d32;
+}
+
+/* ===== 通知メッセージ ===== */
+.flash {
+  border-radius: 6px;
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  list-style-position: inside;
+}
+
+.flash-notice {
+  background-color: #e8f5e9;
+  color: #1b5e20;
+}
+
+.flash-alert {
+  background-color: #f8d7da;
+  color: #842029;
+}
+
+/* ===== 登録フォーム ===== */
+.panel {
+  background-color: white;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.add-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 12px 16px;
+  align-items: end;
+}
+
+.add-form .flash,
+.add-form .primary-button {
+  grid-column: 1 / -1;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* 数量と単位は横に並べる */
+.field-row {
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.field label {
+  font-size: 14px;
+  color: #555;
+}
+
+input[type="text"],
+input[type="number"],
+input[type="date"],
+select {
+  box-sizing: border-box;
+  border: 1px solid #bbb;
+  border-radius: 6px;
+  font-size: 16px; /* 16px未満だとスマホで入力時に拡大される */
+  padding: 8px;
+  background-color: white;
+}
+
+.field input.narrow {
+  width: 6em;
+}
+
+input:focus-visible,
+select:focus-visible,
+button:focus-visible {
+  outline: 2px solid #2e7d32;
+  outline-offset: 1px;
+}
+
+.primary-button,
+.secondary-button {
+  border-radius: 6px;
+  font-size: 16px;
+  padding: 10px 16px;
+  cursor: pointer;
+}
+
+.primary-button {
+  background-color: #2e7d32;
+  border: 1px solid #2e7d32;
+  color: white;
+  font-weight: bold;
+}
+
+.secondary-button {
+  background-color: white;
+  border: 1px solid #2e7d32;
+  color: #2e7d32;
+}
+
+/* ===== 並び替え・検索 ===== */
+.sort-nav {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+/* 現在選んでいる並び順(リンクではなく文字になる) */
+.sort-nav a,
+.sort-nav {
+  font-size: 14px;
+}
+
+.search-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.search-form input[type="text"] {
+  flex: 1;
+  min-width: 12em;
+}
+
+.empty {
+  color: #666;
+  text-align: center;
+  padding: 24px 0;
+}
+
+/* ===== カードの仕上げ ===== */
+.food-card {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.delete-button:hover {
+  background-color: #f8d7da;
+  border-radius: 4px;
+}
+
+.use-button:hover {
+  background-color: #1b5e20;
+}
+
+.buy-button:hover {
+  background-color: #e8f5e9;
+}
+
+/* ===== 保存場所のタブ ===== */
+.location-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 8px;
+  overflow-x: auto;
+  border-bottom: 2px solid #ddd;
+}
+
+.location-tab {
+  border-bottom: 3px solid transparent;
+  color: #555;
+  margin-bottom: -2px;
+  padding: 8px 14px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.location-tab.active {
+  border-bottom-color: #2e7d32;
+  color: #2e7d32;
+  font-weight: bold;
+}

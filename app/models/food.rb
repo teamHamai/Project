@@ -10,6 +10,9 @@ class Food < ApplicationRecord
     "玉ねぎ" => "個"
   }.freeze
 
+  # 保存場所の選択肢(登録フォームと一覧のタブで使う)
+  LOCATIONS = %w[冷蔵 冷凍 野菜室].freeze
+
   validates :name, presence: true  # nameは必須
   before_validation :set_default_unit
 

@@ -2,55 +2,72 @@
 <h1>冷蔵庫管理</h1>
 
 <% if notice %>
-  <p style="color: green"><%= notice %></p>
+  <p class="flash flash-notice" role="status"><%= notice %></p>
 <% end %>
-
 
 <% if alert %>
-  <p style="color: red"><%= alert %></p>
+  <p class="flash flash-alert" role="alert"><%= alert %></p>
 <% end %>
 
-<%= form_with model: @food, data: { controller: "food-unit" } do |form| %>
-  <div>
+<%# 登録フォーム。入力欄を行ごとにまとめ、狭い画面では折り返す。 %>
+<%= form_with model: @food, class: "panel add-form", data: { controller: "food-unit" } do |form| %>
+  <% if @food.errors.any? %>
+    <ul class="flash flash-alert">
+      <% @food.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+  <div class="field">
     <%= form.label :name, "食材名" %>
     <%= form.text_field :name, required: true,
         data: { food_unit_target: "name", action: "input->food-unit#nameChanged" } %>
   </div>
-  <div>
+  <div class="field field-row">
     <%= form.label :quantity, "数量" %>
-    <%= form.number_field :quantity, min: 0, step: "any" %>
+    <%= form.number_field :quantity, min: 0, step: "any", class: "narrow" %>
     <%= form.label :unit, "単位" %>
-    <%= form.text_field :unit, size: 5, placeholder: "個、本、g",
+    <%= form.text_field :unit, size: 5, class: "narrow", placeholder: "個、本、g",
         data: { food_unit_target: "unit", action: "input->food-unit#unitChanged" } %>
   </div>
-  <div>
+  <div class="field">
     <%= form.label :expires_on, "期限" %>
     <%= form.date_field :expires_on %>
   </div>
-  <div>
+  <div class="field">
     <%= form.label :location, "保存場所" %>
-    <%= form.select :location, %w[冷蔵 冷凍 野菜室], include_blank: "選択してください" %>
+    <%= form.select :location, Food::LOCATIONS, include_blank: "選択してください" %>
   </div>
-  <%= form.submit "登録" %>
+  <%= form.submit "登録", class: "primary-button" %>
 <% end %>
 
 <h2>登録した食材</h2>
-<nav aria-label="並び替え">
-  <%= link_to_unless @sort == "expiration", "期限が近い順", root_path(sort: "expiration", search: params[:search].presence) %> |
-  <%= link_to_unless @sort == "newest", "追加が新しい順", root_path(sort: "newest", search: params[:search].presence) %>
+<%# 保存場所のタブ。並び順と検索語は保ったまま絞り込む。 %>
+<nav class="location-tabs" aria-label="保存場所">
+  <%= link_to "すべて", root_path(sort: @sort, search: params[:search].presence),
+        class: class_names("location-tab", "active": @location.nil?), aria: { current: (@location.nil? ? "page" : nil) } %>
+  <% Food::LOCATIONS.each do |location| %>
+    <%= link_to location, root_path(sort: @sort, search: params[:search].presence, location: location),
+          class: class_names("location-tab", "active": @location == location), aria: { current: (@location == location ? "page" : nil) } %>
+  <% end %>
 </nav>
 
-<%= form_with url: root_path, method: :get do |form| %>
+<nav class="sort-nav" aria-label="並び替え">
+  <%= link_to_unless @sort == "expiration", "期限が近い順", root_path(sort: "expiration", search: params[:search].presence, location: @location) %>
+  <%= link_to_unless @sort == "newest", "追加が新しい順", root_path(sort: "newest", search: params[:search].presence, location: @location) %>
+</nav>
+
+<%= form_with url: root_path, method: :get, class: "search-form" do |form| %>
   <%= hidden_field_tag :sort, @sort, id: nil %>
+  <%= hidden_field_tag :location, @location, id: nil if @location %>
   <%= form.text_field :search,
       value: params[:search],
       placeholder: "食材名を入力してください" %>
 
-  <%= form.submit "検索" %>
-  <%= link_to "検索解除", root_path %>
+  <%= form.submit "検索", class: "secondary-button" %>
+  <%= link_to "検索解除", root_path(sort: @sort, location: @location), class: "clear-link" %>
 <% end %>
 <% if @foods.any? %>
-  <%# 食材1つをカード1枚で表示する。期限の状態(expiredなど)で左の線の色が変わる。 %>
   <ul class="food-list">
     <% @foods.each do |food| %>
       <li class="<%= class_names("food-card", "expired": food.expired?, "expiring-soon": food.expiring_soon?, "no-expiration": food.expires_on.blank?) %>">
@@ -89,5 +106,5 @@
     <% end %>
   </ul>
 <% else %>
-  <p>まだ食材が登録されていません。</p>
+  <p class="empty">食材が見つかりません。上のフォームから登録してください。</p>
 <% end %>
